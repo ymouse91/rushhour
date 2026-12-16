@@ -1,5 +1,6 @@
-const CACHE = 'rushhour-v10';
+const CACHE = 'rushhour-v11';
 const ASSETS = [
+  './qrious.min.js',
   './',
   './index.html',
   './rushx.txt',
@@ -17,10 +18,14 @@ self.addEventListener('activate', (e)=>{
 self.addEventListener('fetch', (e)=>{
   const req = e.request;
   e.respondWith(
-    caches.match(req).then(cached => cached || fetch(req).then(resp=>{
+    matchCached(req).then(cached => cached || fetch(req).then(resp=>{
       const copy = resp.clone();
       caches.open(CACHE).then(c=>c.put(req, copy));
       return resp;
     }).catch(()=>cached))
   );
 });
+
+function matchCached(request, options) {
+  return caches.open(CACHE).then(cache => cache.match(request, options));
+}
